@@ -16,17 +16,24 @@ sont pas encore développés** (voir [docs/ETAPES.md](docs/ETAPES.md)).
 
 ## État des vérifications
 
+Dernière compilation GitHub Actions réussie : exécution du 8 décembre 2026
+(Flutter 3.44.9, Java 17).
+
 | Vérification | État |
 |---|---|
-| Analyse statique de `lib/` et `test/` (Dart 3.14.2, sources Flutter 3.44.9) | aucun problème |
-| Tests des données et de la logique (23) sur une vraie base SQLite | réussis, avec un lanceur local et une version plus ancienne du pilote SQLite |
-| Tests des préférences et de l'interface (`settings_repository_test.dart`, `app_test.dart`) | **jamais exécutés** |
-| `flutter pub get`, `flutter analyze`, `flutter test` avec le vrai outil Flutter | **jamais exécutés** |
-| Compilation de l'APK | **jamais exécutée** |
-| Essai sur un téléphone | **jamais fait** |
+| `flutter analyze` | réussi, aucun problème |
+| `flutter test` : 30 tests (données SQLite, calculs, préférences, interface) | **30 réussis** |
+| `flutter build apk --release` | réussi (APK de 53,3 Mo) |
+| Absence de permission Internet dans l'APK | contrôlée par le workflow : aucune |
+| Installation et essai sur un téléphone | **jamais fait** (voir docs/VERIFICATION.md) |
 
-La première exécution de GitHub Actions fera les vérifications manquantes
-(sauf l'essai sur téléphone). Elle peut échouer : il faudra alors corriger.
+Les tests prouvent la logique, la base de données et les écrans dans un
+environnement simulé. Ils ne remplacent pas un essai sur un vrai téléphone :
+tant que la liste de docs/VERIFICATION.md n'est pas cochée, l'étape 2 n'est pas
+considérée comme terminée.
+
+L'APK de cette version est signé avec une clé **provisoire** (voir
+docs/SIGNATURE.md).
 
 ## Obtenir l'APK avec GitHub Actions
 

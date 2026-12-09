@@ -2,8 +2,8 @@
 
 | # | Étape | État |
 |---|---|---|
-| 1 | Architecture et interface générale | code écrit, en attente de la compilation GitHub |
-| 2 | SQLite et gestion des classes | code écrit, logique testée ; liste des élèves et statistiques de classe reportées à l'étape 3 |
+| 1 | Architecture et interface générale | compilé et testé sur GitHub ; essai sur téléphone à faire |
+| 2 | SQLite et gestion des classes | compilé et testé sur GitHub ; essai sur téléphone à faire ; liste des élèves et statistiques de classe reportées à l'étape 3 |
 | 3 | Gestion complète des élèves | à faire |
 | 4 | Présences et absences | à faire |
 | 5 | Matières, évaluations, notes | à faire (questions dans ANALYSE.md) |
