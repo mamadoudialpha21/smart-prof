@@ -1,4 +1,5 @@
 import 'package:sqflite_common/sqlite_api.dart';
+import 'package:sqflite_common/utils/utils.dart' show firstIntValue;
 
 import '../../../core/utilities/text_utils.dart';
 import '../models/classroom.dart';
@@ -44,6 +45,20 @@ class SqliteClassroomRepository implements ClassroomRepository {
   Future<void> delete(int id) async {
     final removed = await _db.delete(_table, where: 'id = ?', whereArgs: [id]);
     if (removed == 0) throw const ClassroomException.notFound();
+  }
+
+  @override
+  Future<ClassroomImpact> impact(int id) async {
+    Future<int> count(String sql) async =>
+        firstIntValue(await _db.rawQuery(sql, [id])) ?? 0;
+    return ClassroomImpact(
+      students: await count(
+        'SELECT COUNT(*) FROM students WHERE classroom_id = ?',
+      ),
+      attendanceRecords: await count(
+        'SELECT COUNT(*) FROM attendance_records WHERE classroom_id = ?',
+      ),
+    );
   }
 
   Map<String, Object?> _values(ClassroomDraft draft) {

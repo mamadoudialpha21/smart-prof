@@ -50,3 +50,26 @@ String formatDate(DateTime date) {
   String two(int value) => value.toString().padLeft(2, '0');
   return '${two(date.day)}/${two(date.month)}/${date.year}';
 }
+
+/// Majuscule à chaque mot : « mamadou alpha » devient « Mamadou Alpha ».
+/// Les traits d'union et apostrophes séparent aussi les mots.
+String titleCase(String input) {
+  return collapseSpaces(input).replaceAllMapped(RegExp(r"[^\s\-']+"), (match) {
+    final word = match[0]!;
+    return word[0].toUpperCase() + word.substring(1).toLowerCase();
+  });
+}
+
+/// Initiales (deux au plus) d'un nom complet.
+String initialsOf(String fullName) {
+  final words = collapseSpaces(
+    fullName,
+  ).split(' ').where((word) => word.isNotEmpty).toList();
+  if (words.isEmpty) return '?';
+  final first = words.first[0].toUpperCase();
+  return words.length == 1 ? first : first + words.last[0].toUpperCase();
+}
+
+/// Pourcentage avec une décimale et virgule : 87,5 %.
+String formatPercent(double? value) =>
+    value == null ? '—' : '${value.toStringAsFixed(1).replaceAll('.', ',')} %';

@@ -9,6 +9,10 @@ class Migration {
 /// Historique du schéma. Règle : ne JAMAIS modifier une migration déjà
 /// publiée ; ajouter une nouvelle entrée pour tout changement, afin de
 /// conserver les données des utilisateurs lors des mises à jour.
+///
+/// Compatibilité : Android 7 embarque SQLite 3.9. Éviter `ON CONFLICT ... DO`,
+/// `RETURNING`, les fonctions de fenêtre, `DROP COLUMN`, `RENAME COLUMN`,
+/// `VACUUM INTO` et JSON (un test vérifie ces mots).
 const appMigrations = <Migration>[
   // Version 1 (étape 2) : classes.
   Migration(1, [
@@ -27,5 +31,64 @@ const appMigrations = <Migration>[
     )
     ''',
     'CREATE INDEX idx_classrooms_school_year ON classrooms (school_year)',
+  ]),
+  // Version 2 (étape 3) : élèves et parcours scolaire.
+  Migration(2, [
+    '''
+    CREATE TABLE students (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      matricule TEXT NOT NULL CHECK (length(trim(matricule)) > 0),
+      matricule_key TEXT NOT NULL UNIQUE,
+      last_name TEXT NOT NULL CHECK (length(trim(last_name)) > 0),
+      first_name TEXT NOT NULL CHECK (length(trim(first_name)) > 0),
+      name_key TEXT NOT NULL,
+      sex TEXT NOT NULL CHECK (sex IN ('M', 'F')),
+      birth_date TEXT CHECK (birth_date IS NULL OR length(birth_date) = 10),
+      parent_name TEXT,
+      parent_phone TEXT,
+      address TEXT,
+      photo TEXT,
+      classroom_id INTEGER NOT NULL
+        REFERENCES classrooms (id) ON DELETE CASCADE,
+      archived_at TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+    ''',
+    'CREATE INDEX idx_students_classroom ON students (classroom_id)',
+    'CREATE INDEX idx_students_name ON students (name_key)',
+    // Les libellés sont copiés : l'historique reste lisible même si une
+    // classe est supprimée plus tard.
+    '''
+    CREATE TABLE student_transfers (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      student_id INTEGER NOT NULL REFERENCES students (id) ON DELETE CASCADE,
+      from_label TEXT,
+      to_label TEXT NOT NULL,
+      moved_at TEXT NOT NULL
+    )
+    ''',
+    'CREATE INDEX idx_transfers_student ON student_transfers (student_id)',
+  ]),
+  // Version 3 (étape 4) : présences.
+  Migration(3, [
+    '''
+    CREATE TABLE attendance_records (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      classroom_id INTEGER NOT NULL
+        REFERENCES classrooms (id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students (id) ON DELETE CASCADE,
+      date TEXT NOT NULL CHECK (length(date) = 10),
+      session INTEGER NOT NULL DEFAULT 1 CHECK (session BETWEEN 1 AND 10),
+      status TEXT NOT NULL
+        CHECK (status IN ('present', 'absent', 'late', 'excused')),
+      reason TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (student_id, classroom_id, date, session)
+    )
+    ''',
+    'CREATE INDEX idx_attendance_class_date ON attendance_records (classroom_id, date)',
+    'CREATE INDEX idx_attendance_student_date ON attendance_records (student_id, date)',
   ]),
 ];

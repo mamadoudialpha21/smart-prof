@@ -33,6 +33,9 @@ class InMemoryClassroomRepository implements ClassroomRepository {
     }
   }
 
+  @override
+  Future<ClassroomImpact> impact(int id) async => const ClassroomImpact();
+
   Classroom _store(int id, ClassroomDraft draft) {
     final clean = draft.normalized();
     return _classrooms[id] = Classroom(
