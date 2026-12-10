@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:smart_prof/features/classrooms/widgets/classroom_card.dart';
 import 'package:smart_prof/features/students/models/student.dart';
 
 import '../../support/app_harness.dart';
@@ -187,7 +188,14 @@ void main() {
     await app.addStudent(classroom.id, 'Diallo', 'Omar');
     await pumpApp(tester, app);
 
-    await tapAndSettle(tester, find.text('7ème A'));
+    // L'accueil montre aussi la classe dans « Appels à faire aujourd’hui ».
+    await tapAndSettle(
+      tester,
+      find.descendant(
+        of: find.byType(ClassroomCard),
+        matching: find.text('7ème A'),
+      ),
+    );
     expect(find.text('3 élèves • 2 garçons • 1 fille'), findsOneWidget);
     await tapAndSettle(tester, find.text('Voir les élèves'));
     expect(find.text('Élèves • 7ème A'), findsOneWidget);
