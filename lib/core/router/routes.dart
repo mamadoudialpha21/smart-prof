@@ -9,10 +9,50 @@ abstract final class Routes {
   static const newClassroom = '/nouvelle-classe';
   static const classroomPattern = '/classe/:id';
   static const editClassroomPattern = '/modifier-classe/:id';
+  static const classStudentsPattern = '/classe/:id/eleves';
+  static const newStudent = '/nouvel-eleve';
+  static const studentPattern = '/eleve/:id';
+  static const editStudentPattern = '/modifier-eleve/:id';
+  static const call = '/appel';
+  static const attendanceHistory = '/historique-presences';
+  static const attendanceReport = '/rapport-presences';
   static const settings = '/parametres';
   static const about = '/a-propos';
 
   static String classroom(int id) => '/classe/$id';
 
   static String editClassroom(int id) => '/modifier-classe/$id';
+
+  static String classStudents(int classroomId) => '/classe/$classroomId/eleves';
+
+  static String newStudentIn(int classroomId) =>
+      '$newStudent?classe=$classroomId';
+
+  static String student(int id) => '/eleve/$id';
+
+  static String editStudent(int id) => '/modifier-eleve/$id';
+
+  /// Appel d'une classe ; sans paramètre, l'écran propose de choisir.
+  static String callFor({int? classroomId, String? isoDay, int? session}) =>
+      _withQuery(call, {
+        'classe': classroomId,
+        'date': isoDay,
+        'seance': session,
+      });
+
+  static String historyFor({int? classroomId, int? studentId}) => _withQuery(
+    attendanceHistory,
+    {'classe': classroomId, 'eleve': studentId},
+  );
+
+  static String reportFor({int? classroomId}) =>
+      _withQuery(attendanceReport, {'classe': classroomId});
+
+  static String _withQuery(String path, Map<String, Object?> query) {
+    final parts = [
+      for (final entry in query.entries)
+        if (entry.value != null) '${entry.key}=${entry.value}',
+    ];
+    return parts.isEmpty ? path : '$path?${parts.join('&')}';
+  }
 }

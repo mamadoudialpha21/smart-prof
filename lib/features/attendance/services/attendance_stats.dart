@@ -9,13 +9,16 @@ class AttendanceSummary {
     this.excused = 0,
   });
 
-  factory AttendanceSummary.of(Iterable<AttendanceRecord> records) {
+  factory AttendanceSummary.of(Iterable<AttendanceRecord> records) =>
+      AttendanceSummary.ofStatuses(records.map((record) => record.status));
+
+  factory AttendanceSummary.ofStatuses(Iterable<AttendanceStatus> statuses) {
     var present = 0;
     var absent = 0;
     var late = 0;
     var excused = 0;
-    for (final record in records) {
-      switch (record.status) {
+    for (final status in statuses) {
+      switch (status) {
         case AttendanceStatus.present:
           present++;
         case AttendanceStatus.absent:

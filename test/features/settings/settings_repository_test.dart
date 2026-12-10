@@ -38,4 +38,34 @@ void main() {
     settings = repository.load();
     expect(settings.chosenSchoolYear, isNull);
   });
+
+  test('les mois des trimestres sont enregistrés et validés', () async {
+    final repository = await open();
+    expect(repository.load().trimesterStartMonths, [9, 1, 4]);
+
+    await repository.save(const AppSettings(trimesterStartMonths: [10, 2, 5]));
+    expect(repository.load().trimesterStartMonths, [10, 2, 5]);
+    expect(
+      repository.load().periods('2026-2027').trimester(1).start,
+      DateTime(2026, 10),
+    );
+
+    expect(
+      () => repository.save(const AppSettings(trimesterStartMonths: [9, 9, 4])),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(repository.load().trimesterStartMonths, [10, 2, 5]);
+  });
+
+  test(
+    'une valeur enregistrée illisible revient aux mois par défaut',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        'trimester_start_months': '4,1,9',
+      });
+      expect((await open()).load().trimesterStartMonths, [9, 1, 4]);
+      SharedPreferences.setMockInitialValues({'trimester_start_months': 'a,b'});
+      expect((await open()).load().trimesterStartMonths, [9, 1, 4]);
+    },
+  );
 }

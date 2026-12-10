@@ -4,13 +4,18 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/routes.dart';
 import '../../../core/utilities/text_utils.dart';
+import '../../../shared/helpers/actions.dart';
 import '../../../shared/helpers/dialogs.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../../shared/widgets/error_view.dart';
 import '../../../shared/widgets/page_body.dart';
+import '../../attendance/models/attendance.dart';
+import '../../attendance/providers/attendance_providers.dart';
+import '../../attendance/services/attendance_stats.dart';
+import '../../students/providers/student_providers.dart';
+import '../../students/services/student_list.dart';
 import '../models/classroom.dart';
 import '../providers/classroom_providers.dart';
-import '../services/classroom_repository.dart';
 
 /// Fiche détaillée d'une classe.
 class ClassroomDetailScreen extends ConsumerWidget {
@@ -94,13 +99,9 @@ class ClassroomDetailScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          const Card(
-            child: ListTile(
-              leading: Icon(Icons.schedule),
-              title: Text('Élèves et statistiques de la classe'),
-              subtitle: Text('Pas encore disponibles : prévus à l’étape 3.'),
-            ),
-          ),
+          _StudentsCard(classroom: classroom),
+          const SizedBox(height: 12),
+          _AttendanceCard(classroom: classroom),
         ],
       ),
     );
@@ -117,32 +118,151 @@ class ClassroomDetailScreen extends ConsumerWidget {
     final messenger = ScaffoldMessenger.of(context);
     final router = GoRouter.of(context);
     final notifier = ref.read(classroomsProvider.notifier);
+    final impact = await ref
+        .read(classroomRepositoryProvider)
+        .impact(classroom.id);
+    if (!context.mounted) return;
+    final lost = impact.describe();
 
     final confirmed = await confirmAction(
       context,
       title: 'Supprimer la classe ?',
       message:
           'La classe « ${classroom.name} » (${classroom.schoolYear}) sera '
-          'supprimée définitivement.',
+          'supprimée définitivement'
+          '${lost == null ? '.' : ', avec : $lost.'}\n\n'
+          'Cette action est irréversible.',
       confirmLabel: 'Supprimer',
     );
     if (!confirmed) return;
 
-    try {
-      await notifier.remove(classroom.id);
-      if (router.canPop()) {
-        router.pop();
-      } else {
-        router.go(Routes.classrooms);
-      }
-      showMessage(messenger, 'Classe supprimée.');
-    } on ClassroomException catch (error) {
-      showMessage(messenger, error.message);
-    } catch (error, stack) {
-      FlutterError.reportError(
-        FlutterErrorDetails(exception: error, stack: stack),
-      );
-      showMessage(messenger, 'La suppression a échoué. Réessayez.');
+    final ok = await guarded(
+      messenger,
+      () => notifier.remove(classroom.id),
+      success: 'Classe supprimée.',
+      failure: 'La suppression a échoué. Réessayez.',
+    );
+    if (!ok) return;
+    if (router.canPop()) {
+      router.pop();
+    } else {
+      router.go(Routes.classrooms);
     }
+  }
+}
+
+class _StudentsCard extends ConsumerWidget {
+  const _StudentsCard({required this.classroom});
+
+  final Classroom classroom;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final students = ref.watch(studentsProvider).value;
+    final active = students == null
+        ? null
+        : filterStudents(students, classroomId: classroom.id);
+    final counts = active == null ? null : StudentCounts.of(active);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Élèves', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              counts == null
+                  ? 'Chargement…'
+                  : '${counts.total} élève${counts.total > 1 ? 's' : ''} • '
+                        '${counts.boys} garçon${counts.boys > 1 ? 's' : ''} • '
+                        '${counts.girls} fille${counts.girls > 1 ? 's' : ''}',
+              key: const Key('classroom-student-counts'),
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.tonalIcon(
+                  onPressed: () =>
+                      context.push(Routes.classStudents(classroom.id)),
+                  icon: const Icon(Icons.groups_outlined),
+                  label: const Text('Voir les élèves'),
+                ),
+                FilledButton.tonalIcon(
+                  onPressed: () =>
+                      context.push(Routes.newStudentIn(classroom.id)),
+                  icon: const Icon(Icons.person_add_alt_1),
+                  label: const Text('Ajouter un élève'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AttendanceCard extends ConsumerWidget {
+  const _AttendanceCard({required this.classroom});
+
+  final Classroom classroom;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final records = ref
+        .watch(attendanceProvider(AttendanceFilter(classroomId: classroom.id)))
+        .value;
+    final summary = records == null ? null : AttendanceSummary.of(records);
+    final theme = Theme.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Présences', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 4),
+            Text(
+              summary == null || summary.total == 0
+                  ? 'Aucun appel enregistré.'
+                  : 'Taux de présence : ${formatPercent(summary.rate)}',
+              key: const Key('classroom-attendance-rate'),
+              style: theme.textTheme.titleLarge,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  onPressed: () =>
+                      context.push(Routes.callFor(classroomId: classroom.id)),
+                  icon: const Icon(Icons.fact_check_outlined),
+                  label: const Text('Faire l’appel'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () =>
+                      context.push(Routes.reportFor(classroomId: classroom.id)),
+                  icon: const Icon(Icons.bar_chart),
+                  label: const Text('Rapport'),
+                ),
+                OutlinedButton.icon(
+                  onPressed: () => context.push(
+                    Routes.historyFor(classroomId: classroom.id),
+                  ),
+                  icon: const Icon(Icons.history),
+                  label: const Text('Historique'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }

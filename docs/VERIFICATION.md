@@ -1,4 +1,4 @@
-# Vérification sur téléphone (version 0.2.0)
+# Vérification sur téléphone (version 0.3.0)
 
 Mettez le téléphone en **mode avion**, puis cochez :
 

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/database/data_revision.dart';
 import '../../../core/database/database_provider.dart';
 import '../models/classroom.dart';
 import '../services/classroom_repository.dart';
@@ -34,6 +35,8 @@ class ClassroomsNotifier extends AsyncNotifier<List<Classroom>> {
 
   Future<void> remove(int id) async {
     await _repository.delete(id);
+    // La suppression emporte les élèves et les présences de la classe.
+    ref.read(dataRevisionProvider.notifier).bump();
     await _reload();
   }
 
