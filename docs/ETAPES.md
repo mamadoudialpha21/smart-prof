@@ -6,8 +6,8 @@
 | 2 | SQLite et gestion des classes | compilé et testé sur GitHub ; essai sur téléphone à faire ; liste des élèves et statistiques de classe reportées à l'étape 3 |
 | 3 | Gestion complète des élèves | compilé et testé sur GitHub ; essai sur téléphone à faire |
 | 4 | Présences et absences | compilé et testé sur GitHub ; essai sur téléphone à faire ; export PDF prévu à l'étape 8 |
-| 5 | Matières, évaluations, notes | écrit, en cours de vérification sur GitHub ; formules par défaut dans CALCULS.md à confirmer |
-| 6 | Calculs et classements | écrit, en cours de vérification sur GitHub |
+| 5 | Matières, évaluations, notes | compilé et testé sur GitHub ; essai sur téléphone à faire ; formules par défaut dans CALCULS.md à confirmer |
+| 6 | Calculs et classements | compilé et testé sur GitHub ; essai sur téléphone à faire |
 | 7 | Calendrier et emploi du temps | à faire |
 | 8 | Bulletins PDF et rapports | à faire |
 | 9 | Sauvegarde et restauration | à faire |

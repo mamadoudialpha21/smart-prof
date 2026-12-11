@@ -22,14 +22,14 @@ Dernière compilation GitHub Actions réussie : exécution du 8 décembre 2026
 | Vérification | État |
 |---|---|
 | `flutter analyze` | réussi, aucun problème |
-| `flutter test` : 30 tests (données SQLite, calculs, préférences, interface) | **30 réussis** |
-| `flutter build apk --release` | réussi (APK de 53,3 Mo) |
+| `flutter test` : 158 tests (données SQLite, calculs, préférences, interface) | **158 réussis** |
+| `flutter build apk --release` | réussi |
 | Absence de permission Internet dans l'APK | contrôlée par le workflow : aucune |
 | Installation et essai sur un téléphone | **jamais fait** (voir docs/VERIFICATION.md) |
 
 Les tests prouvent la logique, la base de données et les écrans dans un
 environnement simulé. Ils ne remplacent pas un essai sur un vrai téléphone :
-tant que la liste de docs/VERIFICATION.md n'est pas cochée, l'étape 2 n'est pas
+tant que la liste de docs/VERIFICATION.md n'est pas cochée, aucune étape n'est
 considérée comme terminée.
 
 L'APK de cette version est signé avec une clé **provisoire** (voir
