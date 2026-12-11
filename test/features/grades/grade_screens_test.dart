@@ -11,6 +11,11 @@ Future<void> _openTracking(WidgetTester tester, String tile) async {
   await tapAndSettle(tester, find.byKey(Key(tile)));
 }
 
+/// Bouton retour de la barre du haut. `tester.pageBack()` le cherche par son
+/// infobulle anglaise « Back », absente dans une application en français.
+Future<void> _back(WidgetTester tester) =>
+    tapAndSettle(tester, find.byType(BackButton));
+
 /// Une SnackBar reste affichée tant que le temps n'avance pas et recouvre le
 /// bas de l'écran : on la laisse disparaître avant de toucher un bouton du bas.
 Future<void> _clearMessages(WidgetTester tester) async {
@@ -426,13 +431,11 @@ void main() {
 
     await tapAndSettle(tester, find.byKey(const Key('classroom-subjects')));
     expect(find.text('Matières et coefficients'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _back(tester);
 
     await tapAndSettle(tester, find.byKey(const Key('classroom-evaluations')));
     expect(find.text('Évaluations et notes'), findsOneWidget);
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _back(tester);
 
     await tapAndSettle(tester, find.byKey(const Key('classroom-results')));
     expect(find.text('Résultats et classement'), findsOneWidget);
@@ -489,8 +492,7 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('settings-save-base')));
     expect(find.text('Base des moyennes enregistrée.'), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await _back(tester);
     await _openTracking(tester, 'tracking-evaluations');
     await tapAndSettle(tester, find.byKey(const Key('evaluation-add')));
     expect(
