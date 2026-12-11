@@ -30,7 +30,9 @@ Fiabilité, simplicité, conservation des données, qualité de l'interface.
 - **Effectif** : à l'étape 2 c'est l'effectif *prévu*, saisi à la main. L'effectif
   réel sera compté à partir des élèves à l'étape 3.
 
-## Questions à trancher avant les étapes 5 et 6
+## Questions à trancher pour les étapes 5 et 6
+
+*Réponses par défaut appliquées en attendant votre avis : voir docs/CALCULS.md.*
 
 1. Formule de la moyenne d'une matière (poids des interrogations, devoirs et
    compositions).

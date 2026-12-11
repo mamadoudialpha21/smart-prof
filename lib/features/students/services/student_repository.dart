@@ -107,7 +107,11 @@ class StudentRepository {
       'SELECT COUNT(*) FROM attendance_records WHERE student_id = ?',
       id,
     );
-    return StudentImpact(attendanceRecords: attendance);
+    final grades = await _count(
+      'SELECT COUNT(*) FROM grades WHERE student_id = ?',
+      id,
+    );
+    return StudentImpact(attendanceRecords: attendance, grades: grades);
   }
 
   /// Passages dans les classes, du plus ancien au plus récent.

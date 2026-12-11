@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:smart_prof/core/database/app_database.dart';
 import 'package:smart_prof/core/database/migrations.dart';
+import 'package:smart_prof/features/grades/models/subject.dart';
+import 'package:smart_prof/features/grades/services/subject_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+
+import '../support/seed.dart';
 
 void main() {
   late Directory folder;
@@ -34,6 +38,56 @@ void main() {
       "AND name = 'classrooms'",
     );
     expect(tables.length, 1);
+    await db.close();
+  });
+
+  test('une nouvelle base contient toutes les tables', () async {
+    final db = await openAppDatabase(databaseFactoryFfi, path);
+    final names = {
+      for (final row in await db.rawQuery(
+        "SELECT name FROM sqlite_master WHERE type = 'table'",
+      ))
+        row['name']! as String,
+    };
+    expect(
+      names,
+      containsAll([
+        'classrooms',
+        'students',
+        'student_transfers',
+        'attendance_records',
+        'subjects',
+        'evaluations',
+        'grades',
+      ]),
+    );
+    await db.close();
+  });
+
+  test('passer de la version 3 à la 4 conserve classes et élèves', () async {
+    var db = await openAppDatabase(
+      databaseFactoryFfi,
+      path,
+      migrations: appMigrations.sublist(0, 3),
+    );
+    expect(await db.getVersion(), 3);
+    final classroom = await seedClassroom(db);
+    await seedStudent(db, classroom.id, last: 'Barry', first: 'Aly');
+    await db.close();
+
+    db = await openAppDatabase(databaseFactoryFfi, path);
+    expect(await db.getVersion(), appMigrations.last.version);
+    expect((await db.query('classrooms')).single['name'], '7ème A');
+    expect((await db.query('students')).single['last_name'], 'BARRY');
+    expect(await db.query('subjects'), isEmpty);
+
+    // Les nouvelles tables fonctionnent, et la suppression en cascade est active.
+    await SubjectRepository(db).create(
+      SubjectDraft(classroomId: classroom.id, name: 'Maths', coefficient: 4),
+    );
+    expect(await db.query('subjects'), hasLength(1));
+    await db.delete('classrooms', where: 'id = ?', whereArgs: [classroom.id]);
+    expect(await db.query('subjects'), isEmpty);
     await db.close();
   });
 

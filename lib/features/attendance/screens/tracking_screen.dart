@@ -106,6 +106,43 @@ class TrackingScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                Text('Notes', style: Theme.of(context).textTheme.titleLarge),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        key: const Key('tracking-evaluations'),
+                        leading: const Icon(Icons.edit_note),
+                        title: const Text('Évaluations et notes'),
+                        subtitle: const Text(
+                          'Créer une évaluation et saisir les notes',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.evaluations),
+                      ),
+                      ListTile(
+                        key: const Key('tracking-results'),
+                        leading: const Icon(Icons.emoji_events_outlined),
+                        title: const Text('Résultats et classement'),
+                        subtitle: const Text(
+                          'Moyennes par trimestre et sur l’année',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.results),
+                      ),
+                      ListTile(
+                        key: const Key('tracking-subjects'),
+                        leading: const Icon(Icons.menu_book_outlined),
+                        title: const Text('Matières et coefficients'),
+                        subtitle: const Text('Réglés classe par classe'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.subjects),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             );
           },

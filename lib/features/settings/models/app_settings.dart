@@ -11,7 +11,11 @@ class AppSettings {
     this.schoolName = '',
     this.chosenSchoolYear,
     this.trimesterStartMonths = SchoolPeriods.defaultStartMonths,
+    this.averageBase = defaultAverageBase,
   });
+
+  /// Les moyennes sont exprimées sur 20 tant que l'enseignant n'a rien choisi.
+  static const defaultAverageBase = 20;
 
   final ThemeMode themeMode;
   final String teacherName;
@@ -22,6 +26,9 @@ class AppSettings {
 
   /// Mois de début des trois trimestres (septembre, janvier, avril par défaut).
   final List<int> trimesterStartMonths;
+
+  /// Base des moyennes : toutes les notes sont ramenées sur 10, 20 ou autre.
+  final int averageBase;
 
   String schoolYear(DateTime now) => chosenSchoolYear ?? schoolYearFor(now);
 
@@ -35,6 +42,7 @@ class AppSettings {
     schoolName: schoolName,
     chosenSchoolYear: chosenSchoolYear,
     trimesterStartMonths: trimesterStartMonths,
+    averageBase: averageBase,
   );
 
   AppSettings withTrimesterStartMonths(List<int> months) => AppSettings(
@@ -43,5 +51,29 @@ class AppSettings {
     schoolName: schoolName,
     chosenSchoolYear: chosenSchoolYear,
     trimesterStartMonths: List.unmodifiable(months),
+    averageBase: averageBase,
+  );
+
+  AppSettings withAverageBase(int base) => AppSettings(
+    themeMode: themeMode,
+    teacherName: teacherName,
+    schoolName: schoolName,
+    chosenSchoolYear: chosenSchoolYear,
+    trimesterStartMonths: trimesterStartMonths,
+    averageBase: base,
+  );
+
+  /// Nouvelle identité (enseignant, établissement, année) ; le reste est conservé.
+  AppSettings withIdentity({
+    required String teacherName,
+    required String schoolName,
+    required String? chosenSchoolYear,
+  }) => AppSettings(
+    themeMode: themeMode,
+    teacherName: teacherName,
+    schoolName: schoolName,
+    chosenSchoolYear: chosenSchoolYear,
+    trimesterStartMonths: trimesterStartMonths,
+    averageBase: averageBase,
   );
 }

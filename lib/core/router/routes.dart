@@ -16,6 +16,12 @@ abstract final class Routes {
   static const call = '/appel';
   static const attendanceHistory = '/historique-presences';
   static const attendanceReport = '/rapport-presences';
+  static const subjects = '/matieres';
+  static const evaluations = '/evaluations';
+  static const newEvaluation = '/nouvelle-evaluation';
+  static const editEvaluationPattern = '/modifier-evaluation/:id';
+  static const gradeEntryPattern = '/notes/:id';
+  static const results = '/resultats';
   static const settings = '/parametres';
   static const about = '/a-propos';
 
@@ -47,6 +53,23 @@ abstract final class Routes {
 
   static String reportFor({int? classroomId}) =>
       _withQuery(attendanceReport, {'classe': classroomId});
+
+  static String subjectsFor({int? classroomId}) =>
+      _withQuery(subjects, {'classe': classroomId});
+
+  static String evaluationsFor({int? classroomId}) =>
+      _withQuery(evaluations, {'classe': classroomId});
+
+  static String newEvaluationIn(int classroomId) =>
+      '$newEvaluation?classe=$classroomId';
+
+  static String editEvaluation(int id) => '/modifier-evaluation/$id';
+
+  /// Saisie des notes d'une évaluation.
+  static String gradeEntry(int id) => '/notes/$id';
+
+  static String resultsFor({int? classroomId, int? trimester}) =>
+      _withQuery(results, {'classe': classroomId, 'trimestre': trimester});
 
   static String _withQuery(String path, Map<String, Object?> query) {
     final parts = [

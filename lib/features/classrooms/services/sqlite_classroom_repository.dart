@@ -58,6 +58,27 @@ class SqliteClassroomRepository implements ClassroomRepository {
       attendanceRecords: await count(
         'SELECT COUNT(*) FROM attendance_records WHERE classroom_id = ?',
       ),
+      subjects: await count(
+        'SELECT COUNT(*) FROM subjects WHERE classroom_id = ?',
+      ),
+      evaluations: await count(
+        'SELECT COUNT(*) FROM evaluations WHERE subject_id IN '
+        '(SELECT id FROM subjects WHERE classroom_id = ?)',
+      ),
+      // Notes des évaluations de la classe, plus celles de ses élèves
+      // (une note d'un ancien trimestre dans une autre classe part aussi).
+      grades:
+          firstIntValue(
+            await _db.rawQuery(
+              'SELECT COUNT(*) FROM grades WHERE student_id IN '
+              '(SELECT id FROM students WHERE classroom_id = ?) '
+              'OR evaluation_id IN (SELECT e.id FROM evaluations e '
+              'JOIN subjects s ON s.id = e.subject_id '
+              'WHERE s.classroom_id = ?)',
+              [id, id],
+            ),
+          ) ??
+          0,
     );
   }
 

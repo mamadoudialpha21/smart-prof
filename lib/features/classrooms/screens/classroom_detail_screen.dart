@@ -102,6 +102,8 @@ class ClassroomDetailScreen extends ConsumerWidget {
           _StudentsCard(classroom: classroom),
           const SizedBox(height: 12),
           _AttendanceCard(classroom: classroom),
+          const SizedBox(height: 12),
+          _GradesCard(classroom: classroom),
         ],
       ),
     );
@@ -257,6 +259,58 @@ class _AttendanceCard extends ConsumerWidget {
                   ),
                   icon: const Icon(Icons.history),
                   label: const Text('Historique'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _GradesCard extends StatelessWidget {
+  const _GradesCard({required this.classroom});
+
+  final Classroom classroom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notes', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  key: const Key('classroom-evaluations'),
+                  onPressed: () => context.push(
+                    Routes.evaluationsFor(classroomId: classroom.id),
+                  ),
+                  icon: const Icon(Icons.edit_note),
+                  label: const Text('Évaluations et notes'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('classroom-subjects'),
+                  onPressed: () => context.push(
+                    Routes.subjectsFor(classroomId: classroom.id),
+                  ),
+                  icon: const Icon(Icons.menu_book_outlined),
+                  label: const Text('Matières'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('classroom-results'),
+                  onPressed: () => context.push(
+                    Routes.resultsFor(classroomId: classroom.id),
+                  ),
+                  icon: const Icon(Icons.emoji_events_outlined),
+                  label: const Text('Résultats'),
                 ),
               ],
             ),

@@ -10,6 +10,11 @@ import '../../features/classrooms/screens/classroom_detail_screen.dart';
 import '../../features/classrooms/screens/classroom_form_screen.dart';
 import '../../features/classrooms/screens/classrooms_screen.dart';
 import '../../features/dashboard/screens/dashboard_screen.dart';
+import '../../features/grades/screens/evaluation_form_screen.dart';
+import '../../features/grades/screens/evaluations_screen.dart';
+import '../../features/grades/screens/grade_entry_screen.dart';
+import '../../features/grades/screens/results_screen.dart';
+import '../../features/grades/screens/subjects_screen.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/more_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
@@ -105,6 +110,38 @@ GoRouter createRouter() {
         path: Routes.attendanceReport,
         builder: (context, state) =>
             AttendanceReportScreen(classroomId: queryInt(state, 'classe')),
+      ),
+      GoRoute(
+        path: Routes.subjects,
+        builder: (context, state) =>
+            SubjectsScreen(classroomId: queryInt(state, 'classe')),
+      ),
+      GoRoute(
+        path: Routes.evaluations,
+        builder: (context, state) =>
+            EvaluationsScreen(classroomId: queryInt(state, 'classe')),
+      ),
+      GoRoute(
+        path: Routes.newEvaluation,
+        builder: (context, state) =>
+            EvaluationFormScreen(classroomId: queryInt(state, 'classe')),
+      ),
+      GoRoute(
+        path: Routes.editEvaluationPattern,
+        builder: (context, state) =>
+            EvaluationFormScreen(evaluationId: idFrom(state)),
+      ),
+      GoRoute(
+        path: Routes.gradeEntryPattern,
+        builder: (context, state) =>
+            GradeEntryScreen(evaluationId: idFrom(state)),
+      ),
+      GoRoute(
+        path: Routes.results,
+        builder: (context, state) => ResultsScreen(
+          classroomId: queryInt(state, 'classe'),
+          trimester: queryInt(state, 'trimestre'),
+        ),
       ),
       GoRoute(
         path: Routes.settings,

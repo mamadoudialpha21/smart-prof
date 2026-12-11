@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/router/routes.dart';
 import '../../../core/utilities/dates.dart';
+import '../../../core/utilities/numbers.dart';
 import '../../../core/utilities/text_utils.dart';
 import '../../../shared/helpers/actions.dart';
 import '../../../shared/helpers/async_view.dart';
@@ -15,6 +16,9 @@ import '../../attendance/models/attendance.dart';
 import '../../attendance/providers/attendance_providers.dart';
 import '../../attendance/services/attendance_stats.dart';
 import '../../classrooms/providers/classroom_providers.dart';
+import '../../grades/providers/grade_providers.dart';
+import '../../grades/services/grade_calculator.dart';
+import '../../settings/providers/settings_providers.dart';
 import '../models/student.dart';
 import '../providers/student_providers.dart';
 
@@ -221,6 +225,8 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: 12),
           _AttendanceCard(student: student),
           const SizedBox(height: 12),
+          _GradesCard(student: student),
+          const SizedBox(height: 12),
           _HistoryCard(studentId: student.id),
         ],
       ),
@@ -327,6 +333,101 @@ class _HistoryCard extends ConsumerWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Moyennes de l'élève dans sa classe actuelle : trimestres et année.
+class _GradesCard extends ConsumerWidget {
+  const _GradesCard({required this.student});
+
+  final Student student;
+
+  static const _periods = [
+    ('1', GradePeriod.trimester(1)),
+    ('2', GradePeriod.trimester(2)),
+    ('3', GradePeriod.trimester(3)),
+    ('annual', GradePeriod.annual()),
+  ];
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final base = ref.watch(settingsProvider.select((s) => s.averageBase));
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notes et moyennes', style: theme.textTheme.titleMedium),
+            Text('Moyennes sur $base', style: theme.textTheme.bodySmall),
+            const SizedBox(height: 8),
+            for (final (code, period) in _periods)
+              _PeriodRow(code: code, period: period, student: student),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const Key('student-results'),
+              onPressed: () => context.push(
+                Routes.resultsFor(classroomId: student.classroomId),
+              ),
+              icon: const Icon(Icons.emoji_events_outlined),
+              label: const Text('Résultats de la classe'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PeriodRow extends ConsumerWidget {
+  const _PeriodRow({
+    required this.code,
+    required this.period,
+    required this.student,
+  });
+
+  final String code;
+  final GradePeriod period;
+  final Student student;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final results = ref.watch(
+      periodResultsProvider(ResultsQuery(student.classroomId, period)),
+    );
+    final String value;
+    final String rank;
+    if (results.hasError) {
+      value = 'Erreur';
+      rank = '';
+    } else if (results.value == null) {
+      value = '…';
+      rank = '';
+    } else {
+      final data = results.value!;
+      final mine = data.results
+          .where((r) => r.student.id == student.id)
+          .firstOrNull;
+      value = formatAverage(mine?.general);
+      rank = mine?.rank == null
+          ? ''
+          : '${formatRank(mine!.rank)} sur ${data.stats.withAverage}';
+    }
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(
+        children: [
+          Expanded(child: Text(period.label)),
+          Text(
+            value,
+            key: Key('student-average-$code'),
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          SizedBox(width: 96, child: Text(rank, textAlign: TextAlign.end)),
+        ],
       ),
     );
   }

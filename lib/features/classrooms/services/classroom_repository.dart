@@ -18,21 +18,40 @@ abstract interface class ClassroomRepository {
 
 /// Ce qui disparaîtra avec la suppression d'une classe.
 class ClassroomImpact {
-  const ClassroomImpact({this.students = 0, this.attendanceRecords = 0});
+  const ClassroomImpact({
+    this.students = 0,
+    this.attendanceRecords = 0,
+    this.subjects = 0,
+    this.evaluations = 0,
+    this.grades = 0,
+  });
 
   final int students;
   final int attendanceRecords;
+  final int subjects;
+  final int evaluations;
+  final int grades;
 
-  bool get isEmpty => students == 0 && attendanceRecords == 0;
+  bool get isEmpty =>
+      students == 0 &&
+      attendanceRecords == 0 &&
+      subjects == 0 &&
+      evaluations == 0 &&
+      grades == 0;
 
   /// Phrase affichée dans la confirmation, ou `null` s'il n'y a rien.
   String? describe() {
+    String plural(int n, String one, String many) => '$n ${n > 1 ? many : one}';
     final parts = <String>[
-      if (students > 0) '$students élève${students > 1 ? 's' : ''}',
+      if (students > 0) plural(students, 'élève', 'élèves'),
       if (attendanceRecords > 0)
-        '$attendanceRecords présence${attendanceRecords > 1 ? 's' : ''}',
+        plural(attendanceRecords, 'présence', 'présences'),
+      if (subjects > 0) plural(subjects, 'matière', 'matières'),
+      if (evaluations > 0) plural(evaluations, 'évaluation', 'évaluations'),
+      if (grades > 0) plural(grades, 'note', 'notes'),
     ];
-    return parts.isEmpty ? null : parts.join(' et ');
+    if (parts.length < 2) return parts.firstOrNull;
+    return '${parts.sublist(0, parts.length - 1).join(', ')} et ${parts.last}';
   }
 }
 

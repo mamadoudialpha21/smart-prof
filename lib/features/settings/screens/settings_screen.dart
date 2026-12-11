@@ -5,7 +5,9 @@ import '../../../core/utilities/dates.dart';
 import '../../../core/utilities/school_periods.dart';
 import '../../../core/utilities/school_year.dart';
 import '../../../shared/helpers/dialogs.dart';
+import '../../../core/utilities/numbers.dart';
 import '../../../shared/widgets/page_body.dart';
+import '../../grades/services/grade_validator.dart';
 import '../models/app_settings.dart';
 import '../providers/settings_providers.dart';
 
@@ -24,6 +26,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final TextEditingController _school;
   late String _year;
   late List<int> _trimesters;
+  late final TextEditingController _base;
+  String? _baseError;
 
   @override
   void initState() {
@@ -33,12 +37,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     _school = TextEditingController(text: settings.schoolName);
     _year = settings.chosenSchoolYear ?? _automatic;
     _trimesters = [...settings.trimesterStartMonths];
+    _base = TextEditingController(text: '${settings.averageBase}');
   }
 
   @override
   void dispose() {
     _teacher.dispose();
     _school.dispose();
+    _base.dispose();
     super.dispose();
   }
 
@@ -104,12 +110,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           FilledButton.icon(
             key: const Key('settings-save'),
             onPressed: () => _save(
-              AppSettings(
-                themeMode: settings.themeMode,
+              settings.withIdentity(
                 teacherName: _teacher.text,
                 schoolName: _school.text,
                 chosenSchoolYear: _year == _automatic ? null : _year,
-                trimesterStartMonths: settings.trimesterStartMonths,
               ),
               confirmation: 'Paramètres enregistrés.',
             ),
@@ -161,6 +165,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             },
             icon: const Icon(Icons.check),
             label: const Text('Enregistrer les trimestres'),
+          ),
+          const SizedBox(height: 28),
+          Text('Notes et moyennes', style: titles),
+          const SizedBox(height: 4),
+          const Text(
+            'Toutes les notes sont ramenées sur cette base pour calculer les '
+            'moyennes, quel que soit le barème de chaque évaluation.',
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('settings-average-base'),
+            controller: _base,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              labelText: 'Moyennes sur',
+              helperText: 'Par exemple 10 ou 20 (entre 5 et 100)',
+              errorText: _baseError,
+            ),
+            onChanged: (_) {
+              if (_baseError != null) setState(() => _baseError = null);
+            },
+          ),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            key: const Key('settings-save-base'),
+            onPressed: () {
+              final base = parseDecimal(_base.text);
+              final error = GradeValidator.averageBase(base);
+              if (error != null) {
+                setState(() => _baseError = error);
+                return;
+              }
+              _save(
+                settings.withAverageBase(base!.round()),
+                confirmation: 'Base des moyennes enregistrée.',
+              );
+            },
+            icon: const Icon(Icons.check),
+            label: const Text('Enregistrer la base'),
           ),
           const SizedBox(height: 28),
           Text('Apparence', style: titles),

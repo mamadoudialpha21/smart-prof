@@ -91,4 +91,54 @@ const appMigrations = <Migration>[
     'CREATE INDEX idx_attendance_class_date ON attendance_records (classroom_id, date)',
     'CREATE INDEX idx_attendance_student_date ON attendance_records (student_id, date)',
   ]),
+
+  // Version 4 (étapes 5-6) : matières, évaluations et notes.
+  // Une note absente n'a pas de ligne : elle n'est jamais enregistrée comme 0.
+  Migration(4, [
+    '''
+    CREATE TABLE subjects (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      classroom_id INTEGER NOT NULL
+        REFERENCES classrooms (id) ON DELETE CASCADE,
+      name TEXT NOT NULL CHECK (length(trim(name)) > 0),
+      name_key TEXT NOT NULL,
+      coefficient REAL NOT NULL CHECK (coefficient > 0 AND coefficient <= 100),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (classroom_id, name_key)
+    )
+    ''',
+    '''
+    CREATE TABLE evaluations (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      subject_id INTEGER NOT NULL REFERENCES subjects (id) ON DELETE CASCADE,
+      title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+      kind TEXT NOT NULL CHECK (
+        kind IN ('devoir', 'interrogation', 'composition', 'examen', 'tp',
+                 'oral', 'autre')
+      ),
+      date TEXT NOT NULL CHECK (length(date) = 10),
+      trimester INTEGER NOT NULL CHECK (trimester BETWEEN 1 AND 3),
+      max_score REAL NOT NULL CHECK (max_score > 0 AND max_score <= 1000),
+      coefficient REAL NOT NULL CHECK (coefficient > 0 AND coefficient <= 100),
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    )
+    ''',
+    'CREATE INDEX idx_evaluations_subject ON evaluations (subject_id, date)',
+    '''
+    CREATE TABLE grades (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      evaluation_id INTEGER NOT NULL
+        REFERENCES evaluations (id) ON DELETE CASCADE,
+      student_id INTEGER NOT NULL REFERENCES students (id) ON DELETE CASCADE,
+      score REAL NOT NULL CHECK (score >= 0),
+      comment TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      UNIQUE (evaluation_id, student_id)
+    )
+    ''',
+    'CREATE INDEX idx_grades_student ON grades (student_id)',
+  ]),
 ];

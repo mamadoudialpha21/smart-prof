@@ -68,4 +68,46 @@ void main() {
       expect((await open()).load().trimesterStartMonths, [9, 1, 4]);
     },
   );
+
+  test('la base des moyennes vaut 20 par défaut et se règle', () async {
+    final repository = await open();
+    expect(repository.load().averageBase, 20);
+
+    await repository.save(const AppSettings(averageBase: 10));
+    expect(repository.load().averageBase, 10);
+
+    // Les autres réglages ne l'effacent pas.
+    await repository.save(repository.load().withThemeMode(ThemeMode.dark));
+    expect(repository.load().averageBase, 10);
+    await repository.save(
+      repository.load().withIdentity(
+        teacherName: 'M. Diallo',
+        schoolName: '',
+        chosenSchoolYear: null,
+      ),
+    );
+    expect(repository.load().averageBase, 10);
+  });
+
+  test('une base invalide est refusée à l’enregistrement', () async {
+    final repository = await open();
+    await repository.save(const AppSettings(averageBase: 10));
+    for (final bad in [0, 4, 101, -20]) {
+      expect(
+        () => repository.save(AppSettings(averageBase: bad)),
+        throwsA(isA<ArgumentError>()),
+        reason: '$bad',
+      );
+    }
+    expect(repository.load().averageBase, 10);
+  });
+
+  test('une base enregistrée illisible revient à 20', () async {
+    SharedPreferences.setMockInitialValues({'average_base': 3});
+    expect((await open()).load().averageBase, 20);
+    SharedPreferences.setMockInitialValues({'average_base': 500});
+    expect((await open()).load().averageBase, 20);
+    SharedPreferences.setMockInitialValues({'average_base': 'vingt'});
+    expect((await open()).load().averageBase, 20);
+  });
 }

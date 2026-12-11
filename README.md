@@ -1,7 +1,7 @@
 # SMART PROF
 
 Application Android de gestion pédagogique pour les enseignants, écrite en
-Flutter, entièrement hors ligne. Version **0.3.0** (étapes 1 à 4 sur 12).
+Flutter, entièrement hors ligne. Version **0.4.0** (étapes 1 à 6 sur 12).
 
 ## Ce que cette version fait
 
@@ -43,7 +43,7 @@ docs/SIGNATURE.md).
    ```bash
    git init
    git add .
-   git commit -m "SMART PROF 0.3.0 : étapes 1 à 4"
+   git commit -m "SMART PROF 0.4.0 : étapes 1 à 6"
    git branch -M main
    git remote add origin https://github.com/VOTRE_COMPTE/smart-prof.git
    git push -u origin main
