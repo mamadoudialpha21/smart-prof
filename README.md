@@ -31,13 +31,13 @@ statistiques et l'assistant pédagogique **ne sont pas encore développés** (vo
 
 ## État des vérifications
 
-Dernière compilation GitHub Actions réussie : exécution du 8 décembre 2026
+Dernière compilation GitHub Actions réussie : exécution du 12 décembre 2026
 (Flutter 3.44.9, Java 17).
 
 | Vérification | État |
 |---|---|
 | `flutter analyze` | réussi, aucun problème |
-| `flutter test` : 158 tests (données SQLite, calculs, préférences, interface) | **158 réussis** |
+| `flutter test` : 238 tests (données SQLite, calculs, préférences, interface) | **238 réussis** |
 | `flutter build apk --release` | réussi |
 | Absence de permission Internet dans l'APK | contrôlée par le workflow : aucune |
 | Installation et essai sur un téléphone | **jamais fait** (voir docs/VERIFICATION.md) |

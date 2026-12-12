@@ -8,7 +8,7 @@
 | 4 | Présences et absences | compilé et testé sur GitHub ; essai sur téléphone à faire ; export PDF prévu à l'étape 8 |
 | 5 | Matières, évaluations, notes | compilé et testé sur GitHub ; essai sur téléphone à faire ; formules par défaut dans CALCULS.md à confirmer |
 | 6 | Calculs et classements | compilé et testé sur GitHub ; essai sur téléphone à faire |
-| 7 | Calendrier et emploi du temps | développé ; analyse et tests locaux réussis ; compilation GitHub et essai sur téléphone à faire ; sélecteurs d'heure et de date non couverts par les tests automatiques |
+| 7 | Calendrier et emploi du temps | compilé et testé sur GitHub ; essai sur téléphone à faire ; les sélecteurs d'heure et de date ne sont pas couverts par les tests automatiques |
 | 8 | Bulletins PDF et rapports | à faire |
 | 9 | Sauvegarde et restauration | à faire |
 | 10 | Sécurité, PIN, notifications | à faire |
