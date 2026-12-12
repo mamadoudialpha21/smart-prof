@@ -487,7 +487,8 @@ void main() {
       final classroom = await app.addClassroom();
       await app.addClassroom('7ème B');
       await pumpApp(tester, app);
-      await _go(tester, Routes.newEventOn(isoDay: '2026-09-07'));
+      await _go(tester, Routes.calendarOn(isoDay: '2026-09-07'));
+      await tapAndSettle(tester, find.byKey(const Key('event-add')));
 
       await tester.enterText(
         find.byKey(const Key('event-title')),

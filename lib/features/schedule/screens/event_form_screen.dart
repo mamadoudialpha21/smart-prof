@@ -80,10 +80,23 @@ class _EventFormScreenState extends ConsumerState<EventFormScreen> {
             ),
         ],
       ),
-      body: events.view(
-        onRetry: () => ref.invalidate(eventsProvider),
-        data: (all) => _content(context, all),
-      ),
+      // Les cours et les classes servent à détecter les chevauchements à
+      // l'enregistrement : on attend qu'ils soient chargés plutôt que de
+      // risquer de les croire vides.
+      body: ref
+          .watch(classroomsProvider)
+          .view(
+            onRetry: () => ref.invalidate(classroomsProvider),
+            data: (_) => ref
+                .watch(lessonsProvider)
+                .view(
+                  onRetry: () => ref.invalidate(lessonsProvider),
+                  data: (_) => events.view(
+                    onRetry: () => ref.invalidate(eventsProvider),
+                    data: (all) => _content(context, all),
+                  ),
+                ),
+          ),
     );
   }
 
