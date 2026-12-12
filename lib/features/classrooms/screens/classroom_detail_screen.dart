@@ -104,6 +104,8 @@ class ClassroomDetailScreen extends ConsumerWidget {
           _AttendanceCard(classroom: classroom),
           const SizedBox(height: 12),
           _GradesCard(classroom: classroom),
+          const SizedBox(height: 12),
+          _ScheduleCard(classroom: classroom),
         ],
       ),
     );
@@ -311,6 +313,51 @@ class _GradesCard extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.emoji_events_outlined),
                   label: const Text('Résultats'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScheduleCard extends StatelessWidget {
+  const _ScheduleCard({required this.classroom});
+
+  final Classroom classroom;
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Emploi du temps',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                FilledButton.icon(
+                  key: const Key('classroom-timetable'),
+                  onPressed: () => context.push(
+                    Routes.timetableFor(classroomId: classroom.id),
+                  ),
+                  icon: const Icon(Icons.schedule),
+                  label: const Text('Cours de la semaine'),
+                ),
+                OutlinedButton.icon(
+                  key: const Key('classroom-calendar'),
+                  onPressed: () => context.push(Routes.calendar),
+                  icon: const Icon(Icons.calendar_month_outlined),
+                  label: const Text('Calendrier'),
                 ),
               ],
             ),

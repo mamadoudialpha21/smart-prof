@@ -1,18 +1,33 @@
 # SMART PROF
 
 Application Android de gestion pédagogique pour les enseignants, écrite en
-Flutter, entièrement hors ligne. Version **0.4.0** (étapes 1 à 6 sur 12).
+Flutter, entièrement hors ligne. Version **0.5.0** (étapes 1 à 7 sur 12).
 
 ## Ce que cette version fait
 
 - Navigation à cinq sections : Accueil, Classes, Élèves, Suivi, Plus.
-- Classes : créer, modifier, supprimer (avec confirmation), fiche détaillée,
-  recherche, filtre par année scolaire, refus des doublons.
-- Accueil : nombre de classes et effectif prévu de l'année, calculés depuis SQLite.
-- Paramètres : enseignant, établissement, année scolaire, thème auto / clair / sombre.
+- **Classes** : créer, modifier, supprimer (avec confirmation de ce qui sera
+  perdu), fiche détaillée, recherche, filtre par année scolaire, refus des doublons.
+- **Élèves** : photo, matricule unique, archivage, suppression confirmée,
+  historique des changements de classe, fiche détaillée.
+- **Présences** : appel par classe, date et séance (présent, absent, retard,
+  excusé), sans doublon, historique et rapports (mensuel, trimestriel, annuel,
+  élèves souvent absents).
+- **Notes** : matières et coefficients, évaluations avec barème, saisie
+  contrôlée (jamais négative ni au-dessus du barème, une case vide n'est pas 0),
+  moyennes pondérées par trimestre et sur l'année, classement avec égalités
+  (formules dans [docs/CALCULS.md](docs/CALCULS.md)).
+- **Emploi du temps et calendrier** (nouveau) : cours de la semaine par classe,
+  refus des chevauchements (même d'une classe à l'autre, les cours qui se
+  suivent sont acceptés) ; calendrier mensuel avec réunions, examens, congés
+  et sorties, sur un jour, une heure ou plusieurs jours ; avertissement quand un
+  événement chevauche un cours.
+- Accueil : nombre de classes et effectif prévu ; paramètres : enseignant,
+  établissement, année scolaire, thème, base des moyennes.
 
-Les élèves, présences, notes, bulletins, sauvegarde, PIN et statistiques **ne
-sont pas encore développés** (voir [docs/ETAPES.md](docs/ETAPES.md)).
+Les bulletins PDF, rapports, sauvegarde et restauration, PIN, notifications,
+statistiques et l'assistant pédagogique **ne sont pas encore développés** (voir
+[docs/ETAPES.md](docs/ETAPES.md)).
 
 ## État des vérifications
 
@@ -43,7 +58,7 @@ docs/SIGNATURE.md).
    ```bash
    git init
    git add .
-   git commit -m "SMART PROF 0.4.0 : étapes 1 à 6"
+   git commit -m "SMART PROF 0.5.0 : étapes 1 à 7"
    git branch -M main
    git remote add origin https://github.com/VOTRE_COMPTE/smart-prof.git
    git push -u origin main

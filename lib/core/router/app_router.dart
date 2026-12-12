@@ -15,6 +15,10 @@ import '../../features/grades/screens/evaluations_screen.dart';
 import '../../features/grades/screens/grade_entry_screen.dart';
 import '../../features/grades/screens/results_screen.dart';
 import '../../features/grades/screens/subjects_screen.dart';
+import '../../features/schedule/screens/calendar_screen.dart';
+import '../../features/schedule/screens/event_form_screen.dart';
+import '../../features/schedule/screens/lesson_form_screen.dart';
+import '../../features/schedule/screens/timetable_screen.dart';
 import '../../features/settings/screens/about_screen.dart';
 import '../../features/settings/screens/more_screen.dart';
 import '../../features/settings/screens/settings_screen.dart';
@@ -142,6 +146,38 @@ GoRouter createRouter() {
           classroomId: queryInt(state, 'classe'),
           trimester: queryInt(state, 'trimestre'),
         ),
+      ),
+      GoRoute(
+        path: Routes.timetable,
+        builder: (context, state) =>
+            TimetableScreen(classroomId: queryInt(state, 'classe')),
+      ),
+      GoRoute(
+        path: Routes.newLesson,
+        builder: (context, state) => LessonFormScreen(
+          classroomId: queryInt(state, 'classe'),
+          weekday: queryInt(state, 'jour'),
+        ),
+      ),
+      GoRoute(
+        path: Routes.editLessonPattern,
+        builder: (context, state) => LessonFormScreen(lessonId: idFrom(state)),
+      ),
+      GoRoute(
+        path: Routes.calendar,
+        builder: (context, state) => CalendarScreen(
+          initialDay: tryParseIsoDate(state.uri.queryParameters['date']),
+        ),
+      ),
+      GoRoute(
+        path: Routes.newEvent,
+        builder: (context, state) => EventFormScreen(
+          initialDay: tryParseIsoDate(state.uri.queryParameters['date']),
+        ),
+      ),
+      GoRoute(
+        path: Routes.editEventPattern,
+        builder: (context, state) => EventFormScreen(eventId: idFrom(state)),
       ),
       GoRoute(
         path: Routes.settings,

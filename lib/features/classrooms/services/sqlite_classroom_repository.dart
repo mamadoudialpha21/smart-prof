@@ -79,6 +79,12 @@ class SqliteClassroomRepository implements ClassroomRepository {
             ),
           ) ??
           0,
+      lessons: await count(
+        'SELECT COUNT(*) FROM lessons WHERE classroom_id = ?',
+      ),
+      events: await count(
+        'SELECT COUNT(*) FROM calendar_events WHERE classroom_id = ?',
+      ),
     );
   }
 

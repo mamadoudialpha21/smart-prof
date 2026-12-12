@@ -6,6 +6,8 @@ import 'package:smart_prof/core/database/app_database.dart';
 import 'package:smart_prof/core/database/migrations.dart';
 import 'package:smart_prof/features/grades/models/subject.dart';
 import 'package:smart_prof/features/grades/services/subject_repository.dart';
+import 'package:smart_prof/features/schedule/models/lesson.dart';
+import 'package:smart_prof/features/schedule/services/lesson_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import '../support/seed.dart';
@@ -59,6 +61,8 @@ void main() {
         'subjects',
         'evaluations',
         'grades',
+        'lessons',
+        'calendar_events',
       ]),
     );
     await db.close();
@@ -88,6 +92,40 @@ void main() {
     expect(await db.query('subjects'), hasLength(1));
     await db.delete('classrooms', where: 'id = ?', whereArgs: [classroom.id]);
     expect(await db.query('subjects'), isEmpty);
+    await db.close();
+  });
+
+  test('passer de la version 4 à la 5 conserve les notes', () async {
+    var db = await openAppDatabase(
+      databaseFactoryFfi,
+      path,
+      migrations: appMigrations.sublist(0, 4),
+    );
+    expect(await db.getVersion(), 4);
+    final classroom = await seedClassroom(db);
+    await SubjectRepository(db).create(
+      SubjectDraft(classroomId: classroom.id, name: 'Maths', coefficient: 4),
+    );
+    await db.close();
+
+    db = await openAppDatabase(databaseFactoryFfi, path);
+    expect(await db.getVersion(), appMigrations.last.version);
+    expect((await db.query('subjects')).single['name'], 'Maths');
+    expect(await db.query('lessons'), isEmpty);
+    expect(await db.query('calendar_events'), isEmpty);
+
+    await LessonRepository(db).create(
+      LessonDraft(
+        classroomId: classroom.id,
+        title: 'Maths',
+        weekday: 1,
+        startMinutes: 480,
+        endMinutes: 540,
+      ),
+    );
+    expect(await db.query('lessons'), hasLength(1));
+    await db.delete('classrooms', where: 'id = ?', whereArgs: [classroom.id]);
+    expect(await db.query('lessons'), isEmpty);
     await db.close();
   });
 

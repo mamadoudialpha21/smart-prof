@@ -1,4 +1,4 @@
-# Vérification sur téléphone (version 0.4.0)
+# Vérification sur téléphone (version 0.5.0)
 
 Mettez le téléphone en **mode avion**, puis cochez :
 
@@ -38,5 +38,25 @@ Mettez le téléphone en **mode avion**, puis cochez :
 - [ ] Résultats : vérifier à la main la moyenne d'un élève avec la formule de
       docs/CALCULS.md ; le classement et les « NC » sont cohérents.
 - [ ] Paramètres → moyennes sur 10 : les résultats s'affichent sur 10.
+
+**Emploi du temps et calendrier**
+
+- [ ] Suivi → Emploi du temps : ajouter « Maths » le lundi 08:00–09:00.
+- [ ] Le sélecteur d'heure s'ouvre en 24 h : choisir 10:30 comme début ; la fin
+      passe d'elle-même à 11:30 si elle devenait avant le début.
+- [ ] Ajouter un autre cours le lundi à 08:30 (même classe, puis autre classe) :
+      refus avec le nom du cours, de la classe et l'horaire en conflit.
+- [ ] Un cours qui commence à 09:00 juste après celui de 08:00–09:00 est accepté.
+- [ ] Modifier, puis supprimer un cours (« Annuler » le conserve).
+- [ ] Fermer l'application, la rouvrir : l'emploi du temps est là.
+- [ ] Calendrier : le mois courant s'ouvre sur aujourd'hui ; changer de mois ;
+      « Aujourd'hui » revient.
+- [ ] Ajouter une réunion à une date choisie avec le sélecteur de date ; un
+      point apparaît sur ce jour ; ajouter des vacances sur plusieurs jours : le
+      point apparaît sur chaque jour.
+- [ ] Un événement à heure fixe qui chevauche un cours : l'application
+      demande confirmation ; « Modifier l'horaire » n'enregistre rien.
+- [ ] Supprimer une classe : la confirmation annonce ses cours et événements.
+- [ ] Thème sombre : le calendrier et les avertissements restent lisibles.
 
 Notez tout problème avec une capture d'écran.

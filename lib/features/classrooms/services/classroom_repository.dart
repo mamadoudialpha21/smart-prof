@@ -24,6 +24,8 @@ class ClassroomImpact {
     this.subjects = 0,
     this.evaluations = 0,
     this.grades = 0,
+    this.lessons = 0,
+    this.events = 0,
   });
 
   final int students;
@@ -31,13 +33,19 @@ class ClassroomImpact {
   final int subjects;
   final int evaluations;
   final int grades;
+  final int lessons;
+
+  /// Événements rattachés à cette classe (ceux de tout le monde restent).
+  final int events;
 
   bool get isEmpty =>
       students == 0 &&
       attendanceRecords == 0 &&
       subjects == 0 &&
       evaluations == 0 &&
-      grades == 0;
+      grades == 0 &&
+      lessons == 0 &&
+      events == 0;
 
   /// Phrase affichée dans la confirmation, ou `null` s'il n'y a rien.
   String? describe() {
@@ -49,6 +57,8 @@ class ClassroomImpact {
       if (subjects > 0) plural(subjects, 'matière', 'matières'),
       if (evaluations > 0) plural(evaluations, 'évaluation', 'évaluations'),
       if (grades > 0) plural(grades, 'note', 'notes'),
+      if (lessons > 0) plural(lessons, 'cours', 'cours'),
+      if (events > 0) plural(events, 'événement', 'événements'),
     ];
     if (parts.length < 2) return parts.firstOrNull;
     return '${parts.sublist(0, parts.length - 1).join(', ')} et ${parts.last}';

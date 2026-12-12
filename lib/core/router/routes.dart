@@ -22,6 +22,12 @@ abstract final class Routes {
   static const editEvaluationPattern = '/modifier-evaluation/:id';
   static const gradeEntryPattern = '/notes/:id';
   static const results = '/resultats';
+  static const timetable = '/emploi-du-temps';
+  static const newLesson = '/cours/nouveau';
+  static const editLessonPattern = '/cours/:id/modifier';
+  static const calendar = '/calendrier';
+  static const newEvent = '/evenement/nouveau';
+  static const editEventPattern = '/evenement/:id/modifier';
   static const settings = '/parametres';
   static const about = '/a-propos';
 
@@ -70,6 +76,24 @@ abstract final class Routes {
 
   static String resultsFor({int? classroomId, int? trimester}) =>
       _withQuery(results, {'classe': classroomId, 'trimestre': trimester});
+
+  static String timetableFor({int? classroomId}) =>
+      _withQuery(timetable, {'classe': classroomId});
+
+  /// Nouveau cours ; [weekday] : 1 = lundi ... 7 = dimanche.
+  static String newLessonOn({int? classroomId, int? weekday}) =>
+      _withQuery(newLesson, {'classe': classroomId, 'jour': weekday});
+
+  static String editLesson(int id) => '/cours/$id/modifier';
+
+  /// Calendrier ouvert sur un jour (AAAA-MM-JJ) ; par défaut aujourd'hui.
+  static String calendarOn({String? isoDay}) =>
+      _withQuery(calendar, {'date': isoDay});
+
+  static String newEventOn({String? isoDay}) =>
+      _withQuery(newEvent, {'date': isoDay});
+
+  static String editEvent(int id) => '/evenement/$id/modifier';
 
   static String _withQuery(String path, Map<String, Object?> query) {
     final parts = [

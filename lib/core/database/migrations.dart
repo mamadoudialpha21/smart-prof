@@ -141,4 +141,54 @@ const appMigrations = <Migration>[
     ''',
     'CREATE INDEX idx_grades_student ON grades (student_id)',
   ]),
+  // Version 5 (étape 7) : emploi du temps et calendrier. Les heures sont des
+  // minutes depuis minuit (08:30 = 510) ; weekday suit DateTime.weekday
+  // (1 = lundi ... 7 = dimanche).
+  Migration(5, [
+    '''
+    CREATE TABLE lessons (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      classroom_id INTEGER NOT NULL
+        REFERENCES classrooms (id) ON DELETE CASCADE,
+      title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+      weekday INTEGER NOT NULL CHECK (weekday BETWEEN 1 AND 7),
+      start_minutes INTEGER NOT NULL CHECK (start_minutes BETWEEN 0 AND 1439),
+      end_minutes INTEGER NOT NULL CHECK (end_minutes BETWEEN 1 AND 1440),
+      room TEXT,
+      note TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      CHECK (end_minutes > start_minutes)
+    )
+    ''',
+    'CREATE INDEX idx_lessons_week ON lessons (weekday, start_minutes)',
+    '''
+    CREATE TABLE calendar_events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      title TEXT NOT NULL CHECK (length(trim(title)) > 0),
+      category TEXT NOT NULL CHECK (
+        category IN ('reunion', 'examen', 'conge', 'sortie', 'autre')
+      ),
+      start_date TEXT NOT NULL CHECK (length(start_date) = 10),
+      end_date TEXT NOT NULL CHECK (length(end_date) = 10),
+      start_minutes INTEGER,
+      end_minutes INTEGER,
+      classroom_id INTEGER REFERENCES classrooms (id) ON DELETE CASCADE,
+      description TEXT,
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      CHECK (end_date >= start_date),
+      CHECK ((start_minutes IS NULL) = (end_minutes IS NULL)),
+      CHECK (
+        start_minutes IS NULL OR (
+          start_minutes BETWEEN 0 AND 1439
+          AND end_minutes BETWEEN 1 AND 1440
+          AND end_minutes > start_minutes
+          AND end_date = start_date
+        )
+      )
+    )
+    ''',
+    'CREATE INDEX idx_events_dates ON calendar_events (start_date, end_date)',
+  ]),
 ];

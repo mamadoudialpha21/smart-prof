@@ -143,6 +143,38 @@ class TrackingScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 16),
+                Text(
+                  'Emploi du temps',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        key: const Key('tracking-timetable'),
+                        leading: const Icon(Icons.schedule),
+                        title: const Text('Emploi du temps'),
+                        subtitle: const Text(
+                          'Les cours de la semaine, sans chevauchement',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.timetable),
+                      ),
+                      ListTile(
+                        key: const Key('tracking-calendar'),
+                        leading: const Icon(Icons.calendar_month_outlined),
+                        title: const Text('Calendrier et événements'),
+                        subtitle: const Text(
+                          'Réunions, examens, congés et sorties',
+                        ),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => context.push(Routes.calendar),
+                      ),
+                    ],
+                  ),
+                ),
               ],
             );
           },
